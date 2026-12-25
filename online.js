@@ -78,13 +78,32 @@
   const saved = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   const keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const link = () => location.origin + location.pathname + '?oda=' + state.code;
+  const CH = [['patron', 'Patron'], ['dayi', 'Hacı Dayı'], ['kabadayi', 'Kabadayı'], ['lale', 'Diva Lale']];
+  const chName = c => (CH.find(x => x[0] === c) || ['', ''])[1];
+  let myCh = CH.some(x => x[0] === saved('ykChar')) ? saved('ykChar') : 'patron';
+  // the four characters; in a room the ones other players took are greyed out
+  function charsHtml(taken) {
+    return '<div class="chars" role="radiogroup" aria-label="Karakterin">' + CH.map(([c, n]) => {
+      const off = taken && taken.includes(c);
+      return `<button class="ch${c === myCh ? ' on' : ''}" data-ch="${c}" role="radio" aria-checked="${c === myCh}" ${off ? 'disabled' : ''}>
+        <img src="faces/${c}.png" alt=""><span>${n}</span></button>`;
+    }).join('') + '</div>';
+  }
+  function wireChars(send) {
+    for (const b of body.querySelectorAll('.ch')) b.onclick = () => {
+      myCh = b.dataset.ch; keep('ykChar', myCh);
+      for (const o of body.querySelectorAll('.ch')) { o.classList.toggle('on', o === b); o.setAttribute('aria-checked', o === b); }
+      if (send) ui.push({ do: 'char', ch: myCh });
+    };
+  }
   let lastView = '';
 
   function seatsHtml() {
     return '<ol class="seats">' + [0, 1, 2, 3].map(g => {
       const s = state.seats[g];
-      if (!s || !s.name) return `<li class="bot"><b>Boş</b><span>dayı oturur</span></li>`;
-      return `<li><b>${esc(s.name)}</b><span>${g === 0 ? 'masa sahibi' : ''}${s.me ? (g === 0 ? ' · sen' : 'sen') : ''}</span></li>`;
+      const face = s && s.ch ? `<img src="faces/${esc(s.ch)}.png" alt="">` : '';
+      if (!s || !s.name) return `<li class="bot">${face}<div><b>Boş</b><span>${esc(s && s.bot ? s.bot : 'dayı')} oturur</span></div></li>`;
+      return `<li>${face}<div><b>${esc(s.name)}</b><span>${esc(chName(s.ch))}${g === 0 ? ' · masa sahibi' : ''}${s.me ? ' · sen' : ''}</span></div></li>`;
     }).join('') + '</ol>';
   }
   function modesHtml(edit) {
@@ -103,6 +122,7 @@
       view = 'start';
       if (lastView !== view) {
         body.innerHTML = `<label>Adın<input id="ykl-name" maxlength="14" autocomplete="nickname" placeholder="Masada görünecek ad"></label>
+          <p class="lbl">Karakterin</p>${charsHtml(null)}
           <button class="gold" id="ykl-host">Masa kur</button>
           <div class="or"><span>ya da arkadaşının masasına otur</span></div>
           <div class="row"><input id="ykl-code" maxlength="4" placeholder="KOD" autocapitalize="characters" autocomplete="off" spellcheck="false">
@@ -110,6 +130,7 @@
           <p class="err" id="ykl-err"></p>`;
         const nm = body.querySelector('#ykl-name'), cd = body.querySelector('#ykl-code');
         nm.value = saved('ykName');
+        wireChars(false);
         cd.value = urlCode;
         cd.oninput = () => { cd.value = cd.value.toUpperCase().replace(/[^A-Z]/g, ''); };
         const name = () => {
@@ -117,11 +138,11 @@
           if (!v) { body.querySelector('#ykl-err').textContent = 'Önce adını yaz.'; nm.focus(); return ''; }
           keep('ykName', v); return v;
         };
-        body.querySelector('#ykl-host').onclick = () => { const v = name(); if (v) ui.push({ do: 'host', name: v, mode: 0 }); };
+        body.querySelector('#ykl-host').onclick = () => { const v = name(); if (v) ui.push({ do: 'host', name: v, mode: 0, ch: myCh }); };
         body.querySelector('#ykl-join').onclick = () => {
           const v = name(); if (!v) return;
           if (cd.value.length !== 4) { body.querySelector('#ykl-err').textContent = 'Kod dört harf.'; cd.focus(); return; }
-          ui.push({ do: 'join', code: cd.value, name: v });
+          ui.push({ do: 'join', code: cd.value, name: v, ch: myCh });
         };
       }
       body.querySelector('#ykl-err').textContent = state.err || '';
@@ -132,9 +153,13 @@
       view = 'room:' + JSON.stringify(state);
       if (lastView === view) return;
       const host = state.host, people = state.seats.filter(s => s && s.name).length;
+      const mine = state.seats.find(s => s && s.me);
+      if (mine && mine.ch) myCh = mine.ch;
+      const taken = state.seats.filter(s => s && s.name && !s.me).map(s => s.ch);
       body.innerHTML = `<div class="code"><span>Masa kodu</span><b>${esc(state.code)}</b></div>
         ${host ? `<button class="ivory small" id="ykl-copy">Davet linkini kopyala</button>` : ''}
         ${seatsHtml()}
+        ${ph !== 'play' ? `<p class="lbl">Karakterin</p>${charsHtml(taken)}` : ''}
         ${modesHtml(host)}
         ${host ? `<button class="gold" id="ykl-start" ${people < 2 ? 'disabled' : ''}>${people < 2 ? 'Arkadaşlarını bekle' : 'Başlat'}</button>`
                : `<p class="wait">${ph === 'play' ? 'Oyun sürüyor.' : 'Masa sahibi başlatınca oyun açılır.'}</p>`}
@@ -150,6 +175,7 @@
       }
     }
     lastView = view;
+    if (view.startsWith('room')) wireChars(true);
     const lv = body.querySelector('#ykl-leave');
     if (lv) lv.onclick = () => ui.push({ do: 'leave' });
   }
