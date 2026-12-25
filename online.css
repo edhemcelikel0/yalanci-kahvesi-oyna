@@ -1,0 +1,49 @@
+/* the friends' table panel, in the game's own colours: walnut, brass, ivory buttons */
+#ykl{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(12,7,4,.72);
+  font-family:-apple-system,'Segoe UI',Roboto,'Noto Sans',Arial,sans-serif;color:#f3e9d2;padding:12px;box-sizing:border-box}
+#ykl[hidden]{display:none}
+#ykl *{box-sizing:border-box}
+#ykl .box{position:relative;width:min(560px,100%);max-height:100%;overflow:auto;background:#2a1a10;border:2px solid #b08a4a;
+  border-radius:18px;padding:22px 24px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,220,150,.15)}
+#ykl h2{margin:0 0 14px;font:700 26px/1.1 Georgia,'Times New Roman',serif;color:#ffd45a}
+#ykl .x{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.08);
+  color:#f3e9d2;font-size:18px;cursor:pointer}
+#ykl label{display:block;font-size:14px;color:#d8c39c;margin-bottom:12px}
+#ykl input{display:block;width:100%;margin-top:6px;height:48px;border-radius:10px;border:1px solid #8a6a3a;background:#1a100a;
+  color:#fff6e0;font-size:18px;padding:0 14px;outline:none}
+#ykl input:focus{border-color:#ffd45a;box-shadow:0 0 0 2px rgba(255,212,90,.3)}
+#ykl #ykl-code{text-align:center;letter-spacing:8px;font-weight:800;font-size:22px;margin:0}
+#ykl button{font:700 18px/1 Georgia,serif;cursor:pointer;border-radius:12px;min-height:50px;padding:0 18px}
+#ykl button:disabled{opacity:.5;cursor:default}
+#ykl button:focus-visible{outline:3px solid #ffd45a;outline-offset:2px}
+#ykl .gold{display:block;width:100%;border:0;margin:6px 0 10px;color:#3a2006;background:linear-gradient(#ffe58a,#f5b42a 60%,#d8920f);
+  box-shadow:0 4px 0 #8a5a0a}
+#ykl .ivory{display:block;width:100%;border:0;margin:6px 0;color:#4a2c14;background:linear-gradient(#fbf3e1,#e9dcbf);box-shadow:0 4px 0 #a8916a}
+#ykl .small{min-height:44px;font-size:16px}
+#ykl .row{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:10px;align-items:center}
+#ykl .row .ivory{margin:0}
+#ykl .or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:#b49a70;font-size:13px}
+#ykl .or:before,#ykl .or:after{content:'';flex:1;height:1px;background:#5a4026}
+#ykl .err{min-height:1.3em;margin:8px 0 0;color:#ff9a7a;font-size:14px}
+#ykl .wait{margin:12px 0;color:#e6d2b0;font-size:16px;text-align:center}
+#ykl .code{display:flex;align-items:baseline;justify-content:center;gap:14px;margin:2px 0 8px}
+#ykl .code span{color:#d8c39c;font-size:14px}
+#ykl .code b{font:800 44px/1 Georgia,serif;letter-spacing:10px;color:#fff3c8}
+#ykl .seats{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#ykl .seats li{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:#3a2516;border:1px solid #6a4a2a}
+#ykl .seats li b{font-size:16px;color:#fff6e0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ykl .seats li span{font-size:12px;color:#c9a96a;min-height:1em}
+#ykl .seats li.bot{background:transparent;border-style:dashed}
+#ykl .seats li.bot b{color:#a08a68}
+#ykl .modes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:4px 0 12px}
+#ykl .mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:56px;padding:8px 12px;
+  border:1px solid #6a4a2a;background:#1f140c;color:#f3e9d2}
+#ykl .mode span{font:400 12px/1.25 -apple-system,'Segoe UI',Roboto,sans-serif;color:#c9b08a}
+#ykl .mode.on{border:2px solid #ffd45a;background:#3d2a12}
+#ykl .mode:disabled{opacity:1}
+#ykl .mode:disabled:not(.on){opacity:.45}
+#ykl .net{margin:10px 0 0;font-size:12px;color:#c9a96a;text-align:center}
+#ykl .net.ok{color:#9fd88a}
+@media(max-height:520px){#ykl .box{padding:14px 18px 10px}#ykl h2{font-size:21px;margin-bottom:8px}#ykl .code b{font-size:34px}
+  #ykl .seats{grid-template-columns:repeat(4,minmax(0,1fr))}#ykl .modes{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #ykl .mode span{display:none}#ykl button{min-height:44px}}
