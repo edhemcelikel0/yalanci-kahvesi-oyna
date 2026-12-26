@@ -181,3 +181,26 @@
   }
   setInterval(draw, 1000);
 }
+
+// ?fps in the address: frames a second and the graphics chip the browser draws with, top left, to find what is slow
+if (new URLSearchParams(location.search).has('fps')) {
+  let gpu = '?';
+  try {
+    const c = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+    const e = c.getExtension('WEBGL_debug_renderer_info');
+    gpu = String(c.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : c.RENDERER));
+    const lose = c.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+  } catch (x) {}
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;left:6px;top:6px;z-index:60;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.75);color:#9fd88a;font:12px/1.3 monospace;pointer-events:none;max-width:70vw';
+  document.body.appendChild(el);
+  let n = 0, t0 = performance.now(), worst = 0, last = t0;
+  (function f(now) {
+    n++; worst = Math.max(worst, now - last); last = now;
+    if (now - t0 >= 1000) {
+      el.textContent = `FPS ${Math.round(n * 1000 / (now - t0))} · en uzun kare ${Math.round(worst)} ms · ${innerWidth}×${innerHeight}@${devicePixelRatio} · ${gpu}`;
+      n = 0; t0 = now; worst = 0;
+    }
+    requestAnimationFrame(f);
+  })(t0);
+}
